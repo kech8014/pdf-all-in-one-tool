@@ -19,6 +19,7 @@ jobs:
           n=$(jq -r '.parts // 20' "$f"); echo "parts=$(jq -nc "[range(0;$n)]")" >> $GITHUB_OUTPUT
   part:
     needs: plan
+    if: ${{ !fromJson(needs.plan.outputs.req).reuse }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy: { fail-fast: false, matrix: { p: "${{ fromJson(needs.plan.outputs.parts) }}" } }
@@ -47,11 +48,13 @@ jobs:
         with: { name: "seg-${{ matrix.p }}", path: ~/seg, retention-days: 1 }
   join:
     needs: [plan, part]
+    if: ${{ always() && needs.plan.result == 'success' && (needs.part.result == 'success' || needs.part.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
       - uses: actions/download-artifact@v4
-        with: { pattern: "seg-*", path: seg, merge-multiple: true }
+        with: { pattern: "seg-*", path: seg, merge-multiple: true, run-id: "${{ fromJson(needs.plan.outputs.req).reuse || github.run_id }}", github-token: "${{ github.token }}" }
       - name: Join
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null; }
@@ -59,4 +62,7 @@ jobs:
           mkdir -p out && ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart out/build.mp4
           ls -la out
           git config user.name "build"; git config user.email "build@users.noreply.github.com"
-          git add out/build.mp4 && git commit -qm "Update output" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          set -ex
+          git add -f out/build.mp4 && git commit -m "Update output"
+          for i in 1 2 3; do git fetch --depth 1 origin scene-build && git rebase FETCH_HEAD && git push origin HEAD:scene-build && exit 0; sleep 5; done
+          exit 1
