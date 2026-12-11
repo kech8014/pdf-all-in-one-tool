@@ -1,0 +1,62 @@
+name: build
+on:
+  push:
+    branches: [scene-build]
+    paths: ["app/requests/*.json"]
+concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { req: "${{ steps.r.outputs.req }}", parts: "${{ steps.r.outputs.parts }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: app/requests }
+      - id: r
+        run: |
+          f=$(ls -t app/requests/*.json | head -1); cat "$f"
+          echo "req=$(jq -c . "$f")" >> $GITHUB_OUTPUT
+          n=$(jq -r '.parts // 20' "$f"); echo "parts=$(jq -nc "[range(0;$n)]")" >> $GITHUB_OUTPUT
+  part:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { p: "${{ fromJson(needs.plan.outputs.parts) }}" } }
+    env: { REQ: "${{ needs.plan.outputs.req }}", P: "${{ matrix.p }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: app, sparse-checkout-cone-mode: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Browser
+        run: |
+          mkdir -p ~/pw && cd ~/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          ok=; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && ok=1 && break; sudo apt-get update -o Acquire::Retries=3 || true; sleep 20; done
+          [ -n "$ok" ] || npx playwright install chromium
+      - name: Frames
+        run: |
+          RS=$(echo "$REQ" | jq -r '.rs // 1'); N=$(echo "$REQ" | jq -r '.parts // 20'); export FPS=$(echo "$REQ" | jq -r '.fps // 30')
+          cd app/scene
+          TO=$(node -e "console.log(Math.round(require('./vo/lines.json').duration*$FPS))")
+          A=$((TO*P/N)); B=$((TO*(P+1)/N)); M=$(( (A+B)/2 )); export NODE_PATH=~/pw/node_modules
+          RS=$RS node kit/render.cjs $A $M ~/frames & RS=$RS node kit/render.cjs $M $B ~/frames; wait
+          echo "done $(ls ~/frames | wc -l)"
+          command -v ffmpeg >/dev/null || for i in 1 2 3; do sudo apt-get -qq update -o Acquire::Retries=3 && sudo apt-get -qq install -y ffmpeg >/dev/null && break; sleep 15; done
+          mkdir -p ~/seg && ffmpeg -y -loglevel error -framerate $FPS -start_number $A -i ~/frames/%05d.png -frames:v $((B-A)) -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -r $FPS ~/seg/$(printf %03d $P).mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: "seg-${{ matrix.p }}", path: ~/seg, retention-days: 1 }
+  join:
+    needs: [plan, part]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "seg-*", path: seg, merge-multiple: true }
+      - name: Join
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null; }
+          : > list.txt; for f in $(ls seg/*.mp4 | sort); do echo "file '$PWD/$f'" >> list.txt; done
+          mkdir -p out && ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart out/build.mp4
+          ls -la out
+          git config user.name "build"; git config user.email "build@users.noreply.github.com"
+          git add out/build.mp4 && git commit -qm "Update output" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

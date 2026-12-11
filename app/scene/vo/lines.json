@@ -1,0 +1,197 @@
+{
+ "duration": 159.31,
+ "lines": [
+  {
+   "key": "l1",
+   "text": "Eject from a normal helicopter, and you'd shoot straight into the spinning blades.",
+   "at": 0.4,
+   "dur": 5.09
+  },
+  {
+   "key": "l2",
+   "text": "That's why helicopters almost never carry ejection seats.",
+   "at": 5.89,
+   "dur": 3.05
+  },
+  {
+   "key": "l3",
+   "text": "But this one has a pair, tucked right below its rotors.",
+   "at": 9.24,
+   "dur": 4.36
+  },
+  {
+   "key": "l4",
+   "text": "The trick? Before anyone leaves, it throws its blades away.",
+   "at": 13.9,
+   "dur": 4.0
+  },
+  {
+   "key": "l5",
+   "text": "Meet the Kamov Ka-52 Alligator.",
+   "at": 18.5,
+   "dur": 2.33
+  },
+  {
+   "key": "l6",
+   "text": "No tail rotor. Two rotors stacked on one mast, turning opposite ways.",
+   "at": 21.23,
+   "dur": 4.87
+  },
+  {
+   "key": "l6b",
+   "text": "Each rotor's twist cancels the other's, so the body doesn't spin, and no power is wasted on a tail.",
+   "at": 26.4,
+   "dur": 7.49
+  },
+  {
+   "key": "l7",
+   "text": "Six blades in total.",
+   "at": 34.19,
+   "dur": 1.6
+  },
+  {
+   "key": "l8",
+   "text": "Each one sticks out almost twenty-four feet,",
+   "at": 35.99,
+   "dur": 3.13
+  },
+  {
+   "key": "l9",
+   "text": "more than a pickup truck end to end.",
+   "at": 39.22,
+   "dur": 3.05
+  },
+  {
+   "key": "l10",
+   "text": "And the lower disc sweeps just over the crew.",
+   "at": 42.67,
+   "dur": 3.42
+  },
+  {
+   "key": "l11",
+   "text": "So nobody goes up until the blades are gone.",
+   "at": 46.39,
+   "dur": 3.42
+  },
+  {
+   "key": "l11b",
+   "text": "A jet can simply blast its pilot upward. A helicopter can't, because the most dangerous thing on board is spinning right above your head.",
+   "at": 50.31,
+   "dur": 9.24
+  },
+  {
+   "key": "l12",
+   "text": "A pilot pulls the handle.",
+   "at": 59.95,
+   "dur": 1.96
+  },
+  {
+   "key": "l13",
+   "text": "Explosive bolts fire at every blade root. All six break free at once,",
+   "at": 62.11,
+   "dur": 5.09
+  },
+  {
+   "key": "l14",
+   "text": "and because they're still spinning, they whirl outwards, like a stone leaving a sling.",
+   "at": 67.3,
+   "dur": 5.67
+  },
+  {
+   "key": "l14b",
+   "text": "Each blade carries the same speed it had a moment ago, so all six fly off sideways, never down into the cockpit.",
+   "at": 73.47,
+   "dur": 8.58
+  },
+  {
+   "key": "l16",
+   "text": "Charges around the frame blow the canopy glass clear.",
+   "at": 82.45,
+   "dur": 3.42
+  },
+  {
+   "key": "l17",
+   "text": "Then a rocket shoots up, trailing a cable tied to the seat.",
+   "at": 86.17,
+   "dur": 4.73
+  },
+  {
+   "key": "l18",
+   "text": "A fighter jet fires its seat from underneath. This one hauls it out from above.",
+   "at": 91.2,
+   "dur": 5.75
+  },
+  {
+   "key": "l19",
+   "text": "Engineers call it rocket extraction.",
+   "at": 97.25,
+   "dur": 1.96
+  },
+  {
+   "key": "l20",
+   "text": "Once the pilot is clear, the rocket lets go, and the parachute blooms.",
+   "at": 99.61,
+   "dur": 5.31
+  },
+  {
+   "key": "l21",
+   "text": "One problem: the two crew sit right next to each other.",
+   "at": 105.42,
+   "dur": 4.15
+  },
+  {
+   "key": "l22",
+   "text": "Two parachutes that close could wrap together.",
+   "at": 109.77,
+   "dur": 2.69
+  },
+  {
+   "key": "l23",
+   "text": "So the rockets steer them apart, one left, one right.",
+   "at": 112.76,
+   "dur": 4.22
+  },
+  {
+   "key": "l23b",
+   "text": "It works from ground level up to five kilometres high, at up to three hundred and fifty kilometres an hour.",
+   "at": 117.58,
+   "dur": 7.64
+  },
+  {
+   "key": "l24",
+   "text": "For years, no one had used it for real. Then, in March 2022, over Ukraine, a Ka-52 took a missile hit.",
+   "at": 125.72,
+   "dur": 9.16
+  },
+  {
+   "key": "l25",
+   "text": "Roughly three hundred and thirty feet up, it began falling backwards.",
+   "at": 135.18,
+   "dur": 4.36
+  },
+  {
+   "key": "l26",
+   "text": "Both crew pulled. Both landed alive.",
+   "at": 139.84,
+   "dur": 2.47
+  },
+  {
+   "key": "l27",
+   "text": "No crew had ever ejected from a helicopter in combat before.",
+   "at": 142.71,
+   "dur": 4.15
+  },
+  {
+   "key": "l28",
+   "text": "So these pilots don't have to outrun the rotor. They simply get rid of it first.",
+   "at": 147.36,
+   "dur": 6.11
+  },
+  {
+   "key": "end",
+   "text": "",
+   "at": 154.27,
+   "dur": 2.84
+  }
+ ]
+}
