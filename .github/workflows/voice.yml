@@ -1,0 +1,38 @@
+name: voice
+on:
+  push:
+    branches: [scene-build]
+    paths: ["app/voice/run.json"]
+concurrency: { group: "voice-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { p: [0,1,2,3,4,5,6,7,8,9,10] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: app/voice }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install
+        run: pip install -q --extra-index-url https://download.pytorch.org/whl/cpu chatterbox-tts faster-whisper jiwer soundfile librosa num2words "setuptools<81"
+      - name: Speak
+        run: cd app/voice && python tts.py ${{ matrix.p }} 11
+      - uses: actions/upload-artifact@v4
+        with: { name: "v-${{ matrix.p }}", path: app/voice/out, retention-days: 1 }
+  save:
+    needs: tts
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "v-*", path: app/voice/wav, merge-multiple: true }
+      - name: Commit
+        run: |
+          set -ex; ls app/voice/wav | wc -l
+          git config user.name "build"; git config user.email "build@users.noreply.github.com"
+          git add -f app/voice/wav && git commit -m "Update data"
+          for i in 1 2 3; do git fetch -q --depth 1 origin scene-build && git rebase -q FETCH_HEAD && git push -q origin HEAD:scene-build && exit 0; sleep 5; done
+          exit 1
