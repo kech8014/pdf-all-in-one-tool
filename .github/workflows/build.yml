@@ -59,10 +59,10 @@ jobs:
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null; }
           : > list.txt; for f in $(ls seg/*.mp4 | sort); do echo "file '$PWD/$f'" >> list.txt; done
-          mkdir -p out && ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart out/build.mp4
-          ls -la out
+          mkdir -p out && ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -movflags +faststart /tmp/build.mp4
+          echo "::warning::size $(du -h /tmp/build.mp4 | cut -f1)"
+          cd out && split -b 45m -d /tmp/build.mp4 part. && ls -la && cd ..
           git config user.name "build"; git config user.email "build@users.noreply.github.com"
-          set -ex
-          git add -f out/build.mp4 && git commit -m "Update output"
-          for i in 1 2 3; do git fetch --depth 1 origin scene-build && git rebase FETCH_HEAD && git push origin HEAD:scene-build && exit 0; sleep 5; done
+          git add -f out && git commit -qm "Update output"
+          for i in 1 2 3; do git fetch -q --depth 1 origin scene-build && git rebase -q FETCH_HEAD && git push -q origin HEAD:scene-build 2>/tmp/err && exit 0; echo "::warning::push $(tail -c 400 /tmp/err | tr '\n' ' ')"; sleep 5; done
           exit 1
